@@ -1,5 +1,5 @@
-// araclar/uret.mjs ile üretildi: [harfler, gerekli yollar (onaltılık hücreler), ek kelimeler]
-window.BULMACALAR=[
+// araclar/uret.mjs ile üretildi: [harfler, gerekli yollar (36 tabanında hücreler), ek kelimeler]
+(window.BULMACALAR ??= {}).orta=[
 ["İAMEDRİLENEKTÇİS","26bfa5 21489 67ba 67a50 8c9eb afb6 ab62 abe9 ba7623 eb762 edc89 fa50","ETNİKLİ ETÇİ KİLER KLİMA SEKİ SELİM"],
 ["IRAKTNAYALIMSKAS","327ad 327a5 485ad 485ab 6140 6940 659eb 849ef c854169 c8401 e965","NATIR ARTAN MALA MALT SANI SANIK SANAL KIYA KIYAK KINA SALT SALTA"],
 ["SNMLAİEANRKSIPAY","051627 27a516 a7269e a736 a7362 b69ed b6372 de94 dc849 fe9c8 fe94 fedc","SİNE MERA İKAME AMEL AKİS NARA KAMER SEMA ARAN YAREN"],

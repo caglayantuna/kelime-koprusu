@@ -1,21 +1,28 @@
-// Bulmaca üretici.  Kullanım: node araclar/uret.mjs <adet> <denetle-ikilisi>
-// Çıktı: veri/bulmacalar.js
+// Bulmaca üretici.  Kullanım: node araclar/uret.mjs <kolay|orta|zor> <adet> <denetle-ikilisi>
+// Çıktı: veri/<seviye>.js
 import { readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 
 const KOK = new URL('..', import.meta.url);
-const ADET = +process.argv[2] || 365;
-const DENETLE = process.argv[3];
-const N = 4, HUCRE = N * N;
+const SEVIYELER = {
+  //      kenar, tohum, tavlama adımı, seçim denemesi, en az kelimeyle kur, köprü sınırı, kelime sayısı, en az uzun kelime, en çok fiil
+  kolay: { N: 3, tohum: 31000000, T: 900, dene: 200, kur: 4, kopru: 13, az: 5, cok: 7, uzun: 1, fiil: 1, uzunluk: 6 },
+  orta: { N: 4, tohum: 20261225, T: 2500, dene: 400, kur: 7, kopru: 24, az: 9, cok: 13, uzun: 4, fiil: 3, uzunluk: 8 },
+  zor: { N: 5, tohum: 52000000, T: 1000, dene: 120, kur: 8, kopru: 40, az: 15, cok: 22, uzun: 8, fiil: 5, uzunluk: 8, isci: 8 },
+};
+const [, , SEVIYE, ADET_, DENETLE] = process.argv;
+const A = SEVIYELER[SEVIYE], ADET = +ADET_;
+if (!A || !ADET || !DENETLE) { console.error('Kullanım: node araclar/uret.mjs <kolay|orta|zor> <adet> <denetle>'); process.exit(1); }
+const N = A.N, HUCRE = N * N, DOLU = 2 ** HUCRE - 1;
 
 // Tekrarlanabilir rastgelelik
-const ISCI = 4; // ayrı tohumlarla paralel üretim; sonuç her makinede aynıdır
-let s = 20261225 + (isMainThread ? 0 : workerData.no * 7919);
+const ISCI = A.isci || 4; // ayrı tohumlarla paralel üretim; sonuç her makinede aynıdır
+let s = A.tohum + (isMainThread ? 0 : workerData.no * 7919);
 const rnd = () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const ri = n => Math.floor(rnd() * n);
 
-const oku = f => readFileSync(new URL(f, KOK), 'utf8').split(/\s+/).filter(w => w.length >= 4 && w.length <= 8);
+const oku = f => readFileSync(new URL(f, KOK), 'utf8').split(/\s+/).filter(w => w.length >= 4 && w.length <= A.uzunluk);
 const fiil = new Set(oku('araclar/fiiller.txt'));
 const kelimeler = [...new Set([...oku('araclar/kelimeler.txt'), ...fiil])];
 const kullanim = new Map(kelimeler.map(w => [w, 0]));
@@ -44,8 +51,8 @@ function bul(harf, komsu) { // Map kelime -> yollar
   for (let i = 0; i < HUCRE; i++) gez(i, agac, 1 << i);
   return out;
 }
-const kenarlar = y => y.slice(1).map((b, k) => Math.min(y[k], b) * 16 + Math.max(y[k], b));
-const komsuYap = ks => { const a = Array.from({ length: HUCRE }, () => []); for (const k of ks) { a[k >> 4].push(k & 15); a[k & 15].push(k >> 4); } return a; };
+const kenarlar = y => y.slice(1).map((b, k) => Math.min(y[k], b) * 32 + Math.max(y[k], b));
+const komsuYap = ks => { const a = Array.from({ length: HUCRE }, () => []); for (const k of ks) { a[k >> 5].push(k & 31); a[k & 31].push(k >> 5); } return a; };
 
 const havuz = kelimeler.join('');
 const agirlik = w => (fiil.has(w) ? 0.4 : 1) * (0.6 + 0.2 * (w.length - 3)) / (1 + kullanim.get(w));
@@ -53,7 +60,7 @@ const puan = h => { let t = 0; for (const w of bul(h, KOMSU).keys()) t += agirli
 
 function tavla() {
   let h = Array.from({ length: HUCRE }, () => havuz[ri(havuz.length)]), p = puan(h);
-  const T = 2500;
+  const T = A.T;
   for (let t = 0; t < T; t++) {
     const g = [...h];
     if (rnd() < 0.7) g[ri(HUCRE)] = havuz[ri(havuz.length)];
@@ -67,25 +74,25 @@ function tavla() {
 function sec(h) { // Tüm hücreleri kapsayan seyrek köprü kümesi seç
   const tum = [...bul(h, KOMSU)];
   let iyi = null;
-  for (let dene = 0; dene < 400; dene++) {
+  for (let dene = 0; dene < A.dene; dene++) {
     const sira = tum.map(([w, y]) => [w, y[ri(y.length)], rnd() * agirlik(w)]).sort((a, b) => b[2] - a[2]);
     const ks = new Set(); let kap = 0, n = 0;
     for (const [, y] of sira) {
       const m = y.reduce((a, i) => a | 1 << i, 0);
-      if (n >= 7 && (kap | m) === kap) continue;
+      if (n >= A.kur && (kap | m) === kap) continue;
       kenarlar(y).forEach(k => ks.add(k)); kap |= m; n++;
-      if (kap === 0xffff && n >= 7) break;
+      if (kap === DOLU && n >= A.kur) break;
     }
-    if (kap !== 0xffff || ks.size > 24) continue;
+    if (kap !== DOLU || ks.size > A.kopru) continue;
     const son = bul(h, komsuYap(ks));
-    if (son.size < 9 || son.size > 13) continue;
+    if (son.size < A.az || son.size > A.cok) continue;
     const ws = [...son.keys()];
-    if (ws.filter(w => fiil.has(w)).length > 3) continue;
+    if (ws.filter(w => fiil.has(w)).length > A.fiil) continue;
     const uzun = ws.filter(w => w.length >= 5).length;
-    if (uzun < 4) continue;
+    if (uzun < A.uzun) continue;
     // birbirinin içinde geçen kelimeleri ve tekrarları azalt
     const ic = ws.filter(a => ws.some(b => a !== b && b.includes(a))).length;
-    const q = Math.min(uzun, 8) * 0.6 - ic * 0.9 - ks.size * 0.15 - ws.reduce((t, w) => t + kullanim.get(w), 0) * 0.35;
+    const q = Math.min(uzun, A.uzun * 2) * 0.6 - ic * 0.9 - ks.size * 0.15 - ws.reduce((t, w) => t + kullanim.get(w), 0) * 0.35;
     if (!iyi || q > iyi.q) iyi = { q, h, ks, son };
   }
   return iyi;
@@ -139,8 +146,8 @@ const adaylar = tahtalar.map(({ h, yollar }) => {
 const buyuk = w => w.toLocaleUpperCase('tr');
 const veri = tahtalar.map(({ h, yollar }, i) => {
   const z = new Set(yollar.map(y => y.map(k => h[k]).join('')));
-  return [buyuk(h.join('')), yollar.map(y => y.map(k => k.toString(16)).join('')).join(' '), [...adaylar[i]].filter(w => !z.has(w)).map(buyuk).join(' ')];
+  return [buyuk(h.join('')), yollar.map(y => y.map(k => k.toString(36)).join('')).join(' '), [...adaylar[i]].filter(w => !z.has(w)).map(buyuk).join(' ')];
 });
-writeFileSync(new URL('veri/bulmacalar.js', KOK), '// araclar/uret.mjs ile üretildi: [harfler, gerekli yollar (onaltılık hücreler), ek kelimeler]\nwindow.BULMACALAR=[\n' + veri.map(v => JSON.stringify(v)).join(',\n') + '\n];\n');
+writeFileSync(new URL(`veri/${SEVIYE}.js`, KOK), `// araclar/uret.mjs ile üretildi: [harfler, gerekli yollar (36 tabanında hücreler), ek kelimeler]\n(window.BULMACALAR ??= {}).${SEVIYE}=[\n` + veri.map(v => JSON.stringify(v)).join(',\n') + '\n];\n');
 const ort = f => (veri.reduce((t, v) => t + f(v), 0) / veri.length).toFixed(1);
-console.error('gerekli', ort(v => v[1].split(' ').length), 'ek', ort(v => v[2] ? v[2].split(' ').length : 0), 'kullanılan kelime', [...kullanim.values()].filter(Boolean).length, 'en çok', [...kullanim].sort((a, b) => b[1] - a[1]).slice(0, 12).join(' '));
+console.error(SEVIYE, 'gerekli', ort(v => v[1].split(' ').length), 'ek', ort(v => v[2] ? v[2].split(' ').length : 0), 'kullanılan kelime', [...kullanim.values()].filter(Boolean).length, 'en çok', [...kullanim].sort((a, b) => b[1] - a[1]).slice(0, 12).join(' '));

@@ -2,7 +2,9 @@
 (() => {
 const $ = id => document.getElementById(id);
 const SVG = (ad, oz) => { const e = document.createElementNS('http://www.w3.org/2000/svg', ad); for (const k in oz) e.setAttribute(k, oz[k]); return e; };
-const N = 4, IPUCU = 3, EK_SURE = 10, GUN_MS = 864e5;
+const SEVIYE = { kolay: { ad: 'Kolay', N: 3 }, orta: { ad: 'Orta', N: 4 }, zor: { ad: 'Zor', N: 5 } };
+const SITE = 'https://caglayantuna.github.io/kelime-koprusu/';
+const IPUCU = 3, EK_SURE = 10, GUN_MS = 864e5;
 const BASLANGIC = Date.UTC(2026, 11, 1); // 1 numaralı tahtanın günü
 
 /* ---------- Saklama ---------- */
@@ -10,7 +12,11 @@ const sakla = {
   oku(k, v) { try { return JSON.parse(localStorage.getItem('kk:' + k)) ?? v; } catch { return v; } },
   yaz(k, v) { try { localStorage.setItem('kk:' + k, JSON.stringify(v)); } catch { /* özel pencere */ } },
 };
-const ayar = sakla.oku('ayar', { sure: true, tema: '' });
+const ayar = { sure: true, tema: '', seviye: 'orta', ...sakla.oku('ayar', {}) };
+if (!SEVIYE[ayar.seviye]) ayar.seviye = 'orta';
+// Orta düzeyin anahtarı ilk sürümle aynı kalır ki eski ilerleme kaybolmasın
+const anahtar = (sv, n) => (sv === 'orta' ? '' : sv + '-') + 't' + n;
+const kayit = (sv, n) => sakla.oku(anahtar(sv, n), {});
 
 /* ---------- Tarih ve tahta ---------- */
 const bugunNo = () => { const d = new Date(); return Math.max(1, Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - BASLANGIC) / GUN_MS) + 1); };
@@ -20,25 +26,29 @@ const sureYaz = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(
 const DUZ = { 'İ': 'I', 'Ş': 'S', 'Ç': 'C', 'Ğ': 'G', 'Ü': 'U', 'Ö': 'O', 'Â': 'A', 'Î': 'I', 'Û': 'U' };
 const duz = w => [...w].map(c => DUZ[c] || c).join('');
 
-let no, harf, gerekli, ekler, durum, aktifKenar, aktifHucre;
+let sv, N, no, harf, gerekli, ekler, durum, aktifKenar, aktifHucre;
 let secim = [], surukle = false, dokunma = false, yazilan = '', donus = 0, mesajZaman;
 let hucreEl = [], kenarEl = new Map();
 
-function yukle(n) {
-  no = n;
-  const [h, yollar, ek] = BULMACALAR[(n - 1) % BULMACALAR.length];
+function yukle(seviye, n) {
+  sv = seviye; no = n; N = SEVIYE[sv].N;
+  if (ayar.seviye !== sv) { ayar.seviye = sv; sakla.yaz('ayar', ayar); }
+  const liste = BULMACALAR[sv], [h, yollar, ek] = liste[(n - 1) % liste.length];
+  document.querySelectorAll('#seviye button').forEach(b => b.setAttribute('aria-pressed', b.dataset.seviye === sv));
+  $('tahta').setAttribute('viewBox', `0 0 ${100 * N} ${100 * N}`);
+  $('tahta').dataset.seviye = sv;
   harf = [...h];
-  gerekli = yollar.split(' ').map(y => { const yol = [...y].map(c => parseInt(c, 16)); return { yol, kelime: yol.map(i => harf[i]).join('') }; })
+  gerekli = yollar.split(' ').map(y => { const yol = [...y].map(c => parseInt(c, 36)); return { yol, kelime: yol.map(i => harf[i]).join('') }; })
     .sort((a, b) => a.kelime.length - b.kelime.length || a.kelime.localeCompare(b.kelime, 'tr'));
   ekler = new Set(ek ? ek.split(' ') : []);
-  durum = { bulunan: [], ek: [], sure: 0, ipucu: 0, acik: 0, hedef: null, bitti: false, pes: false, ...sakla.oku('t' + n, {}) };
+  durum = { bulunan: [], ek: [], sure: 0, ipucu: 0, acik: 0, hedef: null, bitti: false, pes: false, ...kayit(sv, n) };
   donus = 0;
   $('gun').textContent = tarih(n, { day: 'numeric', month: 'long', weekday: 'long' });
   temizle();
   tahtaKur();
   ciz();
 }
-const kaydet = () => sakla.yaz('t' + no, durum);
+const kaydet = () => sakla.yaz(anahtar(sv, no), durum);
 const kalanlar = () => gerekli.filter(g => !durum.bulunan.includes(g.kelime));
 
 /* ---------- Çizim ---------- */
@@ -86,7 +96,8 @@ function kelimeCiz(kalan) {
     for (const [yazi, s, etiket] of ogeler) { const li = document.createElement('li'); li.textContent = yazi; if (s) li.className = s; if (etiket) li.setAttribute('aria-label', etiket); u.append(li); }
     kutu.append(h, u);
   };
-  liste('Kelimeler', gerekli.map(g => !kalan.includes(g) ? [g.kelime] : durum.bitti ? [g.kelime, 'acilan'] : ['•'.repeat(g.kelime.length), 'kalan', g.kelime.length + ' harfli kelime']));
+  liste('Kelimeler', gerekli.map(g => !kalan.includes(g) ? [g.kelime] : durum.bitti ? [g.kelime, 'acilan'] : sv === 'kolay' ? [g.kelime[0] + '•'.repeat(g.kelime.length - 1), 'kalan', `${g.kelime[0]} ile başlayan ${g.kelime.length} harfli kelime`]
+    : ['•'.repeat(g.kelime.length), 'kalan', g.kelime.length + ' harfli kelime']));
   liste('Ek kelimeler', durum.ek.map(w => [w]), 'ekler');
 }
 const sureCiz = () => { $('sure').textContent = sureYaz(durum.sure); $('sure').hidden = !ayar.sure; };
@@ -111,6 +122,10 @@ function sonucCiz() {
   $('sonucSayilar').replaceChildren(...[['Süre', sureYaz(durum.sure)], ['Kelime', durum.bulunan.length + '/' + gerekli.length], ['Ek', durum.ek.length], ['İpucu', durum.ipucu]].map(([a, b]) => {
     const d = document.createElement('div'), t = document.createElement('dt'), v = document.createElement('dd'); t.textContent = a; v.textContent = b; d.append(t, v); return d;
   }));
+  const sira = Object.keys(SEVIYE), i = sira.indexOf(sv);
+  const siradaki = [...sira.slice(i + 1), ...sira.slice(0, i)].find(x => !kayit(x, no).bitti);
+  $('siradaki').hidden = !siradaki;
+  if (siradaki) { $('siradaki').textContent = SEVIYE[siradaki].ad + ' tahtayı oyna'; $('siradaki').onclick = () => git(siradaki, no); }
 }
 
 /* ---------- Oyun ---------- */
@@ -145,7 +160,7 @@ function ekle(i) { // seçime hücre eklemeyi dene
   secim.push(i); return true;
 }
 function hucreBul(e, r) {
-  const k = $('tahta').getBoundingClientRect(), x = (e.clientX - k.left) / k.width * 400, y = (e.clientY - k.top) / k.height * 400;
+  const k = $('tahta').getBoundingClientRect(), x = (e.clientX - k.left) / k.width * 100 * N, y = (e.clientY - k.top) / k.height * 100 * N;
   for (let i = 0; i < N * N; i++) { const [a, b] = konum(i); if (aktifHucre.has(i) && Math.hypot(a - x, b - y) < r) return i; }
   return -1;
 }
@@ -227,35 +242,43 @@ const ac = d => { temizle(); secimCiz(); document.querySelectorAll('dialog[open]
 document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-kapat]')) d.close(); }));
 $('menuAc').onclick = () => {
   let cozulen = 0, seri = 0;
-  const b = bugunNo(), t = n => sakla.oku('t' + n, {}), tam = n => { const x = t(n); return x.bitti && !x.pes; };
-  for (let n = 1; n <= b; n++) if (tam(n)) cozulen++;
-  const gununde = n => tam(n) && t(n).gun === n;
-  for (let n = gununde(b) ? b : b - 1; n > 0 && gununde(n); n--) seri++;
+  const b = bugunNo(), gununde = new Set();
+  for (let n = 1; n <= b; n++) for (const x in SEVIYE) { const t = kayit(x, n); if (t.bitti && !t.pes) { cozulen++; if (t.gun === n) gununde.add(n); } }
+  for (let n = gununde.has(b) ? b : b - 1; gununde.has(n); n--) seri++;
+  pesSifirla();
   $('istatistik').textContent = `Tamamlanan tahta: ${cozulen}. Günlük seri: ${seri}.`;
   $('menuBaslik').textContent = durum.bitti ? 'Menü' : 'Oyun durdu';
   ac($('menu'));
 };
-const git = n => { document.querySelectorAll('dialog[open]').forEach(x => x.close()); history.replaceState(null, '', n === bugunNo() ? location.pathname : '#' + n); yukle(n); scrollTo(0, 0); };
-$('menuBugun').onclick = () => git(bugunNo());
+const parca = (x, n) => '#' + (x === 'orta' ? '' : x + '-') + n;
+const git = (x, n) => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); history.replaceState(null, '', n === bugunNo() ? location.pathname : parca(x, n)); yukle(x, n); scrollTo(0, 0); };
+document.querySelectorAll('#seviye button').forEach(b => b.onclick = () => git(b.dataset.seviye, no));
+$('menuBugun').onclick = () => git(sv, bugunNo());
 $('menuYardim').onclick = () => ac($('yardim'));
-$('menuPes').onclick = () => { if (!confirm('Tahta bitecek ve kalan kelimeler gösterilecek. Emin misin?')) return; durum.bitti = durum.pes = true; kaydet(); $('menu').close(); ciz(); };
+// confirm() uygulamaların WebView'inde çalışmadığı için onay düğmenin kendisinde
+let pesOnay = false;
+const pesSifirla = () => { pesOnay = false; $('menuPes').textContent = 'Kalan kelimeleri göster'; };
+$('menuPes').onclick = () => { if (!pesOnay) { pesOnay = true; $('menuPes').textContent = 'Emin misin? Tahta bitecek'; return; } durum.bitti = durum.pes = true; kaydet(); $('menu').close(); ciz(); };
 function arsivAc() {
   const l = $('arsivListe'); l.replaceChildren(); let ay = '';
+  $('arsivBaslik').textContent = 'Eski tahtalar: ' + SEVIYE[sv].ad;
   for (let n = bugunNo(); n > 0; n--) {
     const a = tarih(n, { month: 'long', year: 'numeric' });
     if (a !== ay) { ay = a; const h = document.createElement('h3'); h.textContent = a; l.append(h); }
-    const t = sakla.oku('t' + n, {}), b = document.createElement('button');
+    const t = kayit(sv, n), b = document.createElement('button');
     const hal = t.bitti ? 'bitti' : t.bulunan?.length ? 'suruyor' : '';
     b.textContent = tarih(n, { day: 'numeric' });
     b.className = hal + (n === no ? ' secili' : '');
     b.setAttribute('aria-label', tarih(n, { day: 'numeric', month: 'long' }) + (hal ? hal === 'bitti' ? ', bitti' : ', sürüyor' : ''));
-    b.onclick = () => git(n); l.append(b);
+    b.onclick = () => git(sv, n); l.append(b);
   }
   ac($('arsiv'));
 }
 $('menuArsiv').onclick = $('arsivGit').onclick = arsivAc;
 $('paylas').onclick = async () => {
-  const metin = `Kelime Köprüsü, ${tarih(no, { day: 'numeric', month: 'long' })}\n${durum.pes ? 'Yarım kaldı' : 'Süre ' + sureYaz(durum.sure)} | ${durum.bulunan.length}/${gerekli.length} kelime | ${durum.ek.length} ek | ${durum.ipucu} ipucu\n${location.origin + location.pathname}#${no}`;
+  const metin = `Kelime Köprüsü (${SEVIYE[sv].ad}), ${tarih(no, { day: 'numeric', month: 'long' })}\n${durum.pes ? 'Yarım kaldı' : 'Süre ' + sureYaz(durum.sure)} | ${durum.bulunan.length}/${gerekli.length} kelime | ${durum.ek.length} ek | ${durum.ipucu} ipucu\n${SITE}${parca(sv, no)}`;
+  if (window.KopruAndroid) return window.KopruAndroid.paylas(metin);
+  if (window.webkit?.messageHandlers?.paylas) return window.webkit.messageHandlers.paylas.postMessage(metin);
   try {
     if (navigator.share && matchMedia('(pointer: coarse)').matches) await navigator.share({ text: metin });
     else { await navigator.clipboard.writeText(metin); mesaj('Panoya kopyalandı'); }
@@ -274,14 +297,17 @@ $('ayarTema').onchange = e => { ayar.tema = e.target.value; sakla.yaz('ayar', ay
   $('ornek').append(g);
 });
 
-const istenen = () => { const n = parseInt(location.hash.slice(1), 10); return n >= 1 && n <= bugunNo() ? n : bugunNo(); };
-addEventListener('hashchange', () => yukle(istenen()));
+const istenen = () => { // #7 ya da #zor-7
+  const m = location.hash.match(/^#(?:(kolay|zor)-)?(\d+)$/), n = m ? +m[2] : 0;
+  return n >= 1 && n <= bugunNo() ? [m[1] || 'orta', n] : [ayar.seviye, bugunNo()];
+};
+addEventListener('hashchange', () => yukle(...istenen()));
 let gunNo = bugunNo();
 document.addEventListener('visibilitychange', () => { // gece yarısı geçtiyse yeni tahtaya geç
   if (document.hidden || bugunNo() === gunNo) return;
   const oncekiGun = gunNo; gunNo = bugunNo();
-  if (no === oncekiGun && (durum.bitti || !durum.bulunan.length)) git(gunNo);
+  if (no === oncekiGun && (durum.bitti || !durum.bulunan.length)) git(sv, gunNo);
 });
-yukle(istenen());
+yukle(...istenen());
 if (!sakla.oku('goruldu', false)) { sakla.yaz('goruldu', true); ac($('yardim')); }
 })();

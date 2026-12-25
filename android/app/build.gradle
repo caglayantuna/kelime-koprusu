@@ -1,0 +1,25 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.caglayantuna.kelimekoprusu'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.caglayantuna.kelimekoprusu'
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName '1.0'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    sourceSets.main.assets.srcDirs = ["$buildDir/site"]
+}
+
+// Site dosyaları tek yerde durur; her derlemede depo kökünden kopyalanır
+def siteKopyala = tasks.register('siteKopyala', Sync) {
+    from(rootProject.file('..')) { include 'index.html', 'simge.svg', 'css/**', 'js/**', 'veri/**' }
+    into "$buildDir/site"
+}
+tasks.named('preBuild') { dependsOn siteKopyala }

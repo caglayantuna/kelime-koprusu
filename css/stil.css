@@ -22,6 +22,11 @@ h1 { font-size: 1.35rem; margin: 0; font-weight: 800; }
 #gun { margin: 0; color: var(--soluk); font-size: .9rem; }
 h2 { line-height: 1.25; text-wrap: balance; }
 
+#seviye { display: flex; margin-top: .7rem; border: 2px solid var(--kopru); border-radius: 99px; }
+#seviye button { flex: 1; border: 0; padding: .5rem; min-height: 40px; color: var(--soluk); }
+#seviye button[aria-pressed=true] { background: var(--yazi); color: var(--su); }
+#tahta[data-seviye=kolay] { width: 82%; margin: 0 auto; }
+
 .cubuk { display: flex; align-items: center; gap: .25rem; margin: .5rem -.6rem 0; }
 .bosluk { flex: 1; }
 #sure { font-variant-numeric: tabular-nums; font-weight: 700; }

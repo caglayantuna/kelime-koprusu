@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kelime Köprüsü: günlük Türkçe kelime bulmacası</title>
-<meta name="description" content="On altı harf, aralarında köprüler. Köprüleri izleyerek saklı Türkçe kelimeleri bul. Her gün yeni bir tahta, ücretsiz.">
+<meta name="description" content="Harfler ve aralarında köprüler. Köprüleri izleyerek saklı Türkçe kelimeleri bul. Her gün yeni bir tahta, ücretsiz.">
 <meta name="theme-color" content="#d5e6ea" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0c232c" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="simge.svg" type="image/svg+xml">
@@ -16,6 +16,10 @@
     <h1>Kelime Köprüsü</h1>
     <p id="gun"></p>
   </header>
+
+  <div id="seviye" role="group" aria-label="Zorluk">
+    <button data-seviye="kolay">Kolay</button><button data-seviye="orta">Orta</button><button data-seviye="zor">Zor</button>
+  </div>
 
   <div class="cubuk">
     <button id="menuAc" class="dugme-simge" aria-label="Menü"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
@@ -31,7 +35,8 @@
   <section id="sonuc" hidden>
     <h2 id="sonucBaslik"></h2>
     <dl id="sonucSayilar"></dl>
-    <button id="paylas" class="ana">Sonucu paylaş</button>
+    <button id="siradaki" class="ana"></button>
+    <button id="paylas">Sonucu paylaş</button>
     <button id="arsivGit">Eski tahtalar</button>
   </section>
 
@@ -47,13 +52,20 @@
     <li>Kelimeyi bulunca artık gerekmeyen köprüler ve harfler kaybolur; tahta giderek sadeleşir.</li>
     <li>Listede olmayan ama geçerli kelimeler ek kelimedir. Her biri süreni 10 saniye azaltır.</li>
   </ul>
+  <h2>Zorluk düzeyleri</h2>
+  <ul>
+    <li><b>Kolay:</b> 9 harf, 5–7 kelime. Kelimelerin ilk harfleri gösterilir.</li>
+    <li><b>Orta:</b> 16 harf, 9–13 kelime.</li>
+    <li><b>Zor:</b> 25 harf, 15–22 kelime.</li>
+  </ul>
+  <p>Her düzeyin her gün kendi tahtası vardır; üçünü de oynayabilirsin.</p>
   <h2>Sık sorulanlar</h2>
   <h3>Türkçe klavyem yok, yazabilir miyim?</h3>
   <p>Evet. “ş” yerine “s”, “ı” yerine “i” yazman yeterli; oyun doğru harfi kendisi bulur.</p>
   <h3>Süre sınırı var mı?</h3>
   <p>Hayır. Süre ileri doğru sayar, sayfadan ayrılınca durur. İlerlemen bu tarayıcıda saklanır.</p>
   <h3>Yeni tahta ne zaman gelir?</h3>
-  <p>Her gece yarısı. Kaçırdıklarını menüdeki eski tahtalardan oynayabilirsin.</p>
+  <p>Her gece yarısı, üç düzeyde birden. Kaçırdıklarını menüdeki eski tahtalardan oynayabilirsin.</p>
 </article>
 
 <dialog id="menu" aria-labelledby="menuBaslik">
@@ -81,7 +93,9 @@
   <button data-kapat>Kapat</button>
 </dialog>
 
-<script src="veri/bulmacalar.js"></script>
+<script src="veri/kolay.js"></script>
+<script src="veri/orta.js"></script>
+<script src="veri/zor.js"></script>
 <script src="js/oyun.js"></script>
 </body>
 </html>

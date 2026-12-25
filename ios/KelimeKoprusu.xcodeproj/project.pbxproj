@@ -1,0 +1,39 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+		4C769C2C9989ABB9FA024AB9 = {isa = PBXBuildFile; fileRef = EE0C8BD6520D8FB37A28C611; };
+		C9512565EF6194CA664DC41E = {isa = PBXBuildFile; fileRef = E1DFFC8709F31A4987C8A883; };
+		BBD97B00C539801E32317AB5 = {isa = PBXBuildFile; fileRef = FE5C3684DCE76CDD9F7F4243; };
+		0C4ECD7B59EBC5B9F47974CB = {isa = PBXBuildFile; fileRef = 4B6BF4B531770872D4328CE6; };
+		D5D4CC7B09D1843517ACC936 = {isa = PBXBuildFile; fileRef = E7E0E72401A9F2718ED0F39F; };
+		7111C6EF33935B063C06F76D = {isa = PBXBuildFile; fileRef = 9B537D34DFC0D53423A671BB; };
+		7E885F54018831CE93707032 = {isa = PBXBuildFile; fileRef = DCA6E617F6FB54033DEB311E; };
+		EE0C8BD6520D8FB37A28C611 = {isa = PBXFileReference; lastKnownFileType = text.html; name = index.html; path = ../index.html; sourceTree = SOURCE_ROOT; };
+		E1DFFC8709F31A4987C8A883 = {isa = PBXFileReference; lastKnownFileType = folder; name = css; path = ../css; sourceTree = SOURCE_ROOT; };
+		FE5C3684DCE76CDD9F7F4243 = {isa = PBXFileReference; lastKnownFileType = folder; name = js; path = ../js; sourceTree = SOURCE_ROOT; };
+		4B6BF4B531770872D4328CE6 = {isa = PBXFileReference; lastKnownFileType = folder; name = veri; path = ../veri; sourceTree = SOURCE_ROOT; };
+		E7E0E72401A9F2718ED0F39F = {isa = PBXFileReference; lastKnownFileType = text; name = simge.svg; path = ../simge.svg; sourceTree = SOURCE_ROOT; };
+		9B537D34DFC0D53423A671BB = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Uygulama.swift; sourceTree = "<group>"; };
+		DCA6E617F6FB54033DEB311E = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		2AEC10A479F1AC281A61AA33 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = KelimeKoprusu.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C471C287D9FCC46157265CB2 = {isa = PBXGroup; children = (9B537D34DFC0D53423A671BB, DCA6E617F6FB54033DEB311E); path = KelimeKoprusu; sourceTree = "<group>"; };
+		60215290D4088DCF1299C30D = {isa = PBXGroup; children = (EE0C8BD6520D8FB37A28C611, E1DFFC8709F31A4987C8A883, FE5C3684DCE76CDD9F7F4243, 4B6BF4B531770872D4328CE6, E7E0E72401A9F2718ED0F39F); name = Site; sourceTree = "<group>"; };
+		44066F5C2D01B475DE859986 = {isa = PBXGroup; children = (2AEC10A479F1AC281A61AA33); name = Products; sourceTree = "<group>"; };
+		6BD2D5C12650FB1274B2168B = {isa = PBXGroup; children = (C471C287D9FCC46157265CB2, 60215290D4088DCF1299C30D, 44066F5C2D01B475DE859986); sourceTree = "<group>"; };
+		CBF52C4DA419082C438316E0 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (7111C6EF33935B063C06F76D); runOnlyForDeploymentPostprocessing = 0; };
+		12D313415700E916D0C8FC65 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (7E885F54018831CE93707032, 4C769C2C9989ABB9FA024AB9, C9512565EF6194CA664DC41E, BBD97B00C539801E32317AB5, 0C4ECD7B59EBC5B9F47974CB, D5D4CC7B09D1843517ACC936); runOnlyForDeploymentPostprocessing = 0; };
+		F1DA7440DAAE78ED3D93B7D6 = {isa = PBXNativeTarget; buildConfigurationList = 3B8B024238D50C0D4A9E45BC; buildPhases = (CBF52C4DA419082C438316E0, 12D313415700E916D0C8FC65); buildRules = (); dependencies = (); name = KelimeKoprusu; productName = KelimeKoprusu; productReference = 2AEC10A479F1AC281A61AA33; productType = "com.apple.product-type.application"; };
+		DD7512F5E0289CDDCE66B0F8 = {isa = PBXProject; attributes = {LastUpgradeCheck = 2700; }; buildConfigurationList = 3D9B6D5CBE5B9B0D2E7FEEB3; compatibilityVersion = "Xcode 14.0"; developmentRegion = tr; hasScannedForEncodings = 0; knownRegions = (tr, Base); mainGroup = 6BD2D5C12650FB1274B2168B; productRefGroup = 44066F5C2D01B475DE859986; projectDirPath = ""; projectRoot = ""; targets = (F1DA7440DAAE78ED3D93B7D6); };
+		99BFAFF481C6E2585F7D0DE1 = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; ONLY_ACTIVE_ARCH = YES; SDKROOT = iphoneos; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; ENABLE_TESTABILITY = YES; DEBUG_INFORMATION_FORMAT = dwarf; }; name = Debug; };
+		4E3F4E3431C7D01A332F5BE7 = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; SDKROOT = iphoneos; SWIFT_COMPILATION_MODE = wholemodule; DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym"; VALIDATE_PRODUCT = YES; }; name = Release; };
+		2A34374526BCFEFFA318D4E7 = {isa = XCBuildConfiguration; buildSettings = {ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_CFBundleDisplayName = "Kelime Köprüsü"; INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO; INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.word-games"; INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES; INFOPLIST_KEY_UILaunchScreen_Generation = YES; INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"; INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait; IPHONEOS_DEPLOYMENT_TARGET = 16.0; MARKETING_VERSION = 1.0; PRODUCT_BUNDLE_IDENTIFIER = com.caglayantuna.kelimekoprusu; PRODUCT_NAME = "$(TARGET_NAME)"; SUPPORTS_MACCATALYST = YES; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2"; }; name = Debug; };
+		FF2A7A5418A49AF64A57EF3C = {isa = XCBuildConfiguration; buildSettings = {ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_CFBundleDisplayName = "Kelime Köprüsü"; INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO; INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.word-games"; INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES; INFOPLIST_KEY_UILaunchScreen_Generation = YES; INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"; INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait; IPHONEOS_DEPLOYMENT_TARGET = 16.0; MARKETING_VERSION = 1.0; PRODUCT_BUNDLE_IDENTIFIER = com.caglayantuna.kelimekoprusu; PRODUCT_NAME = "$(TARGET_NAME)"; SUPPORTS_MACCATALYST = YES; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = "1,2"; }; name = Release; };
+		3D9B6D5CBE5B9B0D2E7FEEB3 = {isa = XCConfigurationList; buildConfigurations = (99BFAFF481C6E2585F7D0DE1, 4E3F4E3431C7D01A332F5BE7); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		3B8B024238D50C0D4A9E45BC = {isa = XCConfigurationList; buildConfigurations = (2A34374526BCFEFFA318D4E7, FF2A7A5418A49AF64A57EF3C); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+	};
+	rootObject = DD7512F5E0289CDDCE66B0F8;
+}

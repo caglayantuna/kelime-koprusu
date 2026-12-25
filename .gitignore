@@ -1,2 +1,8 @@
 .DS_Store
 .claude/
+xcuserdata/
+android/.gradle/
+android/.idea/
+android/local.properties
+android/**/build/
+ios/build/
