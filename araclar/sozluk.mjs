@@ -8,19 +8,35 @@ const oku = f => readFileSync(new URL(f, KOK), 'utf8').split(/\s+/).filter(Boole
 
 const UNLU = /[aeıioöuü]/, sesli = c => UNLU.test(c), sonUnlu = w => w.match(/[aeıioöuü](?=[^aeıioöuü]*$)/)?.[0];
 // Ek şablonları: A = a/e, I = ı/i/u/ü, D = d/t, C = c/ç
+let ters = 0; // >0 iken bu uzunluğa kadarki kök ince ek alır (saat -> saati)
+const INCE = { a: 'e', ı: 'i', o: 'ö', u: 'ü' };
 function ekle(w, ek) {
+  const kok = w.length <= ters; let ilk = true;
   for (const c of ek) {
-    const u = sonUnlu(w); if (!u) return '';
+    let u = sonUnlu(w); if (!u) return '';
+    if (kok && ilk) u = INCE[u] || u;
+    if (c === 'A' || c === 'I') ilk = false;
     w += c === 'A' ? ('aıou'.includes(u) ? 'a' : 'e')
       : c === 'I' ? ('aı'.includes(u) ? 'ı' : 'ei'.includes(u) ? 'i' : 'ou'.includes(u) ? 'u' : 'ü')
       : c === 'D' ? (/[çfhkpsşt]$/.test(w) ? 't' : 'd') : c === 'C' ? (/[çfhkpsşt]$/.test(w) ? 'ç' : 'c') : c;
   }
   return w;
 }
+const ZEM = new Map(readFileSync(new URL('araclar/zemberek.txt', KOK), 'utf8').split('\n').filter(x => x && x[0] !== '#').map(x => { const [w, a = ''] = x.split('/'); return [w, a]; }));
 const DUSEN = new Set('ağız alın akıl akis boyun burun beyin göğüs karın oğul omuz şehir nehir isim resim fikir izin vakit sabır keyif nakit ömür zihin zehir cisim metin asır kısım emir şekil seyir devir nesil hüküm gönül kayıp kahır haciz akit cebir ilim fetih kabir nabız ufuk satıh hısım hasım'.split(' '));
+const CIFT = new Set('senet'.split(' ')); // iki yazılışı da yaşayanlar
 const YUMUSAMAZ = new Set('hukuk sepet millet devlet'.split(' '));
 function govdeler(w) { // ünlüyle başlayan ek öncesi gövde
-  if (DUSEN.has(w)) { const i = w.length - 2; let g = w.slice(0, i) + w[i + 1]; return [g.replace(/p$/, 'b').replace(/t$/, 'd'), g]; }
+  const a = ZEM.get(w);
+  if (a !== undefined && !a.includes('D')) { // sözlükte işaretliyse kural kesindir
+    const hece = w.replace(/[^aeıioöuü]/g, '').length, son = w.at(-1);
+    if (a.includes('C')) { const s2 = a.includes('Y') ? { t: 'd', p: 'b' }[son] || son : son; return [w.slice(0, -1) + s2 + s2, w]; } // reddi / seti
+    const y = { p: 'b', ç: 'c', t: 'd', k: /nk$/.test(w) ? 'g' : 'ğ' }[son];
+    if (CIFT.has(w)) return [w, w.slice(0, -1) + y];
+    return [y && !a.includes('N') && (a.includes('Y') || hece > 1 && son !== 't') ? w.slice(0, -1) + y : w];
+  }
+  if (a?.includes('D')) DUSEN.add(w);
+  if (DUSEN.has(w)) { const i = w.length - 2; let g = w.slice(0, i) + w[i + 1]; return [g.replace(/p$/, 'b').replace(/t$/, 'd'), g, ...(w === 'katil' || w === 'metin' ? [w] : [])]; }
   const r = [], son = w.at(-1), hece = w.replace(/[^aeıioöuü]/g, '').length, y = { p: 'b', ç: 'c', t: 'd', k: /nk$/.test(w) ? 'g' : 'ğ' }[son];
   if (y && !YUMUSAMAZ.has(w) && (hece > 1 || 'cep dip kap kalp renk denk harç sac taç uç borç genç yurt kurt dört kanat ahenk'.split(' ').includes(w))) r.push(w.slice(0, -1) + y);
   if (!r.length || son === 't') r.push(w);
@@ -49,7 +65,7 @@ function fiilCekim(m) {
   const kisi = g => ['', 'm', 'n', 'k', 'lAr', 'nIz'].forEach(e => out.add(ekle(g, e)));
   out.add(v);
   kisi(ekle(v, 'DI')); kisi(ekle(v, 'sA')); kisi(ekle(v, 'mAdI'));
-  const genis = s ? v + 'r' : ekle(y, hece === 1 && !GENIS_I.has(v) ? 'Ar' : 'Ir');
+  const genis = s ? v + 'r' : ekle(y, (ZEM.get(m)?.includes('A') || hece === 1 && !GENIS_I.has(v)) && !ZEM.get(m)?.includes('I') ? 'Ar' : 'Ir');
   for (const g of [genis, ekle(v, 'mIş')]) for (const e of ['', 'Im', 'Iz', 'lAr', 'sA', 'DI', 'sIn', 'ken']) out.add(ekle(g, e));
   for (const e of ['mAz', 'mA', 'mAyA', 'mAsI', 'mAk', 'mAdAn', 'sIn', 'mAlI', 'mAmAk']) out.add(ekle(v, e));
   for (const e of s ? ['yAn', 'yIp', 'yIncA', 'yIş', 'yIcI', 'yAlIm', 'yAcAk', 'yIn'] : ['An', 'Ip', 'IncA', 'Iş', 'IcI', 'AlIm', 'AcAk', 'In', 'ArAk']) out.add(ekle(y, e));
@@ -67,16 +83,23 @@ export async function denetle(ikili, liste) {
   return parca.join('').split('\n').filter(Boolean);
 }
 
-export async function sozlukKur(ikili) {
-  const yasakli = new RegExp('^(' + oku('araclar/yasakli.txt').join('|') + ')');
-  const uygun = w => w.length >= 4 && w.length <= 8 && !yasakli.test(w);
-  const fiiller = [...new Set([...oku('araclar/fiiller.txt'), ...oku('araclar/ek-fiiller.txt')])], fiil = new Set(fiiller);
-  const isimler = [...new Set([...oku('araclar/kelimeler.txt'), ...oku('araclar/ek-kelimeler.txt')])].filter(w => !fiil.has(w));
-  const turemis = [...isimler.flatMap(w => ['lI', 'lIk', 'sIz', 'CI'].map(e => ekle(w, e))), ...fiiller.map(w => w.slice(0, -1))].filter(uygun);
+/** diziSeti: bütün tahtalarda izlenebilen diziler. Yalnızca bunlar denetlenir, böylece üretim saniyeler sürer. */
+export async function sozlukKur(ikili, diziSeti) {
+  // Kaba sözlerle başlayanlar elenir; aynı harflerle başlayan masum kelimeler kalır
+  const yasakli = new RegExp('^(?!götür|sıçra|sıçan|boks|sikke|siklon|sikle|memel|pişt)(' + oku('araclar/yasakli.txt').join('|') + ')');
+  const uygun = w => w.length >= 4 && w.length <= 8 && diziSeti.has(w) && !yasakli.test(w);
+  const mastar = w => /m[ae]k$/.test(w) && w.length > 4;
+  const zFiil = [...ZEM.keys()].filter(w => mastar(w) && !['ekmek', 'yemek', 'çakmak', 'kaymak', 'parmak', 'ırmak', 'damak', 'yamak', 'emek', 'kıymak'].includes(w));
+  const fiiller = [...new Set([...oku('araclar/fiiller.txt'), ...oku('araclar/ek-fiiller.txt'), ...zFiil])], fiil = new Set(fiiller);
+  const kendi = [...oku('araclar/kelimeler.txt'), ...oku('araclar/ek-kelimeler.txt')];
+  const isimler = [...new Set([...kendi, ...ZEM.keys()])].filter(w => !fiil.has(w) || kendi.includes(w));
+  const turemis = [...kendi.filter(w => !fiil.has(w)).flatMap(w => ['lI', 'lIk', 'sIz', 'CI'].map(e => ekle(w, e))), ...fiiller.map(w => w.slice(0, -1))].filter(uygun);
   const yalin = new Set([...isimler, ...fiiller, ...await denetle(ikili, turemis)].filter(uygun));
-  const c = new Set(); for (const w of isimler) for (const x of isimCekim(w)) c.add(x); for (const w of fiiller) for (const x of fiilCekim(w)) c.add(x);
-  const cekimli = new Set(await denetle(ikili, [...c].filter(w => uygun(w) && !yalin.has(w))));
-  return { yalin, cekimli };
+  const c = new Set(), koy = l => { for (const x of l) if (uygun(x) && !yalin.has(x)) c.add(x); };
+  for (const w of isimler) { ters = ZEM.get(w)?.includes('T') ? w.length + 1 : 0; koy(isimCekim(w)); }
+  ters = 0;
+  for (const w of fiiller) koy(fiilCekim(w));
+  return { yalin, cekimli: new Set(await denetle(ikili, [...c])) };
 }
 
 const buyuk = w => w.toLocaleUpperCase('tr'), kucuk = w => w.toLocaleLowerCase('tr');
@@ -88,9 +111,11 @@ export function diziler(harf, yollar) {
   for (let i = 0; i < harf.length; i++) gez(i, 1 << i, '');
   return out;
 }
+const coz = ([h, y]) => [[...kucuk(h)], y.split(' ').map(p => [...p].map(c => parseInt(c, 36)))];
+export function tumDiziler(tahtalar) { const s = new Set(); for (const t of tahtalar) for (const w of diziler(...coz(t))) s.add(w); return s; }
 /** [harfler, yollar] -> [harfler, yollar, yalın ekler, çekimli ekler] */
 export function ekleriYaz([h, y], { yalin, cekimli }) {
-  const harf = [...kucuk(h)], yollar = y.split(' ').map(p => [...p].map(c => parseInt(c, 36)));
+  const [harf, yollar] = coz([h, y]);
   const z = new Set(yollar.map(p => p.map(i => harf[i]).join(''))), d = [...diziler(harf, yollar)].filter(w => !z.has(w));
   return [h, y, d.filter(w => yalin.has(w)).map(buyuk).join(' '), d.filter(w => cekimli.has(w)).map(buyuk).join(' ')];
 }

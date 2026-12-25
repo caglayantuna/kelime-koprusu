@@ -2,7 +2,7 @@
 // Çıktı: veri/<seviye>.js
 import { readFileSync, writeFileSync } from 'node:fs';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
-import { sozlukKur, ekleriYaz, dosyaMetni } from './sozluk.mjs';
+import { sozlukKur, tumDiziler, ekleriYaz, dosyaMetni } from './sozluk.mjs';
 
 const KOK = new URL('..', import.meta.url);
 const SEVIYELER = {
@@ -121,8 +121,9 @@ const tahtalar = (await Promise.all(Array.from({ length: ISCI }, (_, no) => new 
 })))).flat();
 for (const { h, yollar } of tahtalar) for (const y of yollar) { const w = y.map(i => h[i]).join(''); kullanim.set(w, kullanim.get(w) + 1); }
 
-const buyuk = w => w.toLocaleUpperCase('tr'), sozluk = await sozlukKur(DENETLE);
-const veri = tahtalar.map(({ h, yollar }) => ekleriYaz([buyuk(h.join('')), yollar.map(y => y.map(k => k.toString(36)).join('')).join(' ')], sozluk));
+const buyuk = w => w.toLocaleUpperCase('tr');
+const ham = tahtalar.map(({ h, yollar }) => [buyuk(h.join('')), yollar.map(y => y.map(k => k.toString(36)).join('')).join(' ')]);
+const sozluk = await sozlukKur(DENETLE, tumDiziler(ham)), veri = ham.map(t => ekleriYaz(t, sozluk));
 writeFileSync(new URL(`veri/${SEVIYE}.js`, KOK), dosyaMetni(SEVIYE, veri));
 const ort = f => (veri.reduce((t, v) => t + f(v), 0) / veri.length).toFixed(1);
 console.error(SEVIYE, 'gerekli', ort(v => v[1].split(' ').length), 'ek', ort(v => v[2] ? v[2].split(' ').length : 0), 'kullanılan kelime', [...kullanim.values()].filter(Boolean).length, 'en çok', [...kullanim].sort((a, b) => b[1] - a[1]).slice(0, 12).join(' '));

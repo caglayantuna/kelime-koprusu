@@ -8,7 +8,7 @@ Günlük Türkçe kelime bulmacası. Harfler köprülerle birbirine bağlıdır;
 | Orta | 4×4 | 9–13 | |
 | Zor | 5×5 | 15–22 | |
 
-Oynanış, [Zanagrams](https://pzlgames.com/games/zanagrams/) oyunundan esinlenmiştir. Kod, tasarım, kelime listeleri ve tahtalar bu proje için sıfırdan hazırlanmıştır; PZL games ile bir bağlantısı yoktur.
+Oynanış, [Zanagrams](https://pzlgames.com/games/zanagrams/) oyunundan esinlenmiştir. Kod, tasarım ve tahtalar bu proje için sıfırdan hazırlanmıştır; PZL games ile bir bağlantısı yoktur.
 
 ## Çalıştırma
 
@@ -25,6 +25,7 @@ python3 -m http.server 8000
 - `ios/`, `android/`: aynı site dosyalarını paketleyen, internetsiz çalışan uygulamalar
 - `araclar/kelimeler.txt`, `fiiller.txt`: bulunması gereken kelimelerin havuzu
 - `araclar/ek-kelimeler.txt`, `ek-fiiller.txt`: ek kelime sayılan diğer kelimeler
+- `araclar/zemberek.txt`: Zemberek sözlüğünden alınan kelimeler (`zemberek.mjs` ile üretilir)
 - `araclar/sozluk.mjs`: bu listelerden türemiş ve çekimli hâlleri üretir
 - `araclar/uret.mjs`: tahta üretici, `araclar/dogrula.mjs`: tahta denetleyici
 
@@ -57,3 +58,7 @@ node araclar/dogrula.mjs
 ```
 
 Yeniden üretim o düzeyin bütün tahtalarını değiştirir, eski günlerin tahtaları dahil. Uygulamalar tahtaları içinde taşıdığı için onların da yeni sürümü yayımlanmalıdır; yoksa web ile farklı tahtalar gösterirler.
+
+## Kaynaklar
+
+Ek kelimelerin bir bölümü [Zemberek-NLP](https://github.com/ahmetaa/zemberek-nlp) sözlüğünden gelir. Copyright 2018 Ahmet A. Akın, Mehmet D. Akın; [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). Liste süzülmüş, düzeltme işaretleri kaldırılmış ve biçimi değiştirilmiştir.
