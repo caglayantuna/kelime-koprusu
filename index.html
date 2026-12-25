@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kelime Köprüsü: günlük Türkçe kelime bulmacası</title>
+<meta name="description" content="On altı harf, aralarında köprüler. Köprüleri izleyerek saklı Türkçe kelimeleri bul. Her gün yeni bir tahta, ücretsiz.">
+<meta name="theme-color" content="#d5e6ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c232c" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="simge.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/stil.css">
+</head>
+<body>
+<main id="oyun">
+  <header>
+    <h1>Kelime Köprüsü</h1>
+    <p id="gun"></p>
+  </header>
+
+  <div class="cubuk">
+    <button id="menuAc" class="dugme-simge" aria-label="Menü"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <span id="sure" aria-label="Süre">00:00</span>
+    <span class="bosluk"></span>
+    <button id="cevir" class="dugme-simge" aria-label="Tahtayı çevir"><svg viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5M19.5 3.5v4h-4"/></svg></button>
+    <button id="ipucu" class="dugme-simge" aria-label="İpucu"><svg viewBox="0 0 24 24"><path d="M9.5 17.5c0-2.5-3-3.8-3-7.5a5.5 5.5 0 0 1 11 0c0 3.7-3 5-3 7.5zM10 20.5h4"/></svg><b id="ipucuSayi">3</b></button>
+  </div>
+
+  <p id="durum" aria-live="polite"></p>
+  <svg id="tahta" viewBox="0 0 400 400" role="application" aria-label="Harf tahtası. Kelimeyi klavyeden yazıp Enter'a basabilirsin."></svg>
+
+  <section id="sonuc" hidden>
+    <h2 id="sonucBaslik"></h2>
+    <dl id="sonucSayilar"></dl>
+    <button id="paylas" class="ana">Sonucu paylaş</button>
+    <button id="arsivGit">Eski tahtalar</button>
+  </section>
+
+  <section id="kelimeler" aria-label="Kelimeler"></section>
+</main>
+
+<article>
+  <h2>Nasıl oynanır?</h2>
+  <p>Harfler köprülerle birbirine bağlıdır. Bir harften başla, köprüleri izleyerek parmağını ya da fareyi sürükle ve bir kelime oluştur. İstersen harflere sırayla dokunup son harfe bir daha dokunabilir ya da kelimeyi klavyeden yazıp Enter'a basabilirsin.</p>
+  <ul>
+    <li>Kelimeler en az dört harflidir ve sözlükteki yalın hâlleriyle aranır: “kitap” olur, “kitabım” olmaz.</li>
+    <li>Bir kelimede aynı daire iki kez kullanılamaz.</li>
+    <li>Kelimeyi bulunca artık gerekmeyen köprüler ve harfler kaybolur; tahta giderek sadeleşir.</li>
+    <li>Listede olmayan ama geçerli kelimeler ek kelimedir. Her biri süreni 10 saniye azaltır.</li>
+  </ul>
+  <h2>Sık sorulanlar</h2>
+  <h3>Türkçe klavyem yok, yazabilir miyim?</h3>
+  <p>Evet. “ş” yerine “s”, “ı” yerine “i” yazman yeterli; oyun doğru harfi kendisi bulur.</p>
+  <h3>Süre sınırı var mı?</h3>
+  <p>Hayır. Süre ileri doğru sayar, sayfadan ayrılınca durur. İlerlemen bu tarayıcıda saklanır.</p>
+  <h3>Yeni tahta ne zaman gelir?</h3>
+  <p>Her gece yarısı. Kaçırdıklarını menüdeki eski tahtalardan oynayabilirsin.</p>
+</article>
+
+<dialog id="menu" aria-labelledby="menuBaslik">
+  <h2 id="menuBaslik">Oyun durdu</h2>
+  <button class="ana" data-kapat>Devam et</button>
+  <button id="menuBugun">Bugünün tahtası</button>
+  <button id="menuArsiv">Eski tahtalar</button>
+  <button id="menuYardim">Nasıl oynanır?</button>
+  <button id="menuPes">Kalan kelimeleri göster</button>
+  <label><input type="checkbox" id="ayarSure"> Süreyi göster</label>
+  <label>Görünüm <select id="ayarTema"><option value="">Cihazla aynı</option><option value="acik">Açık</option><option value="koyu">Koyu</option></select></label>
+  <p id="istatistik"></p>
+</dialog>
+
+<dialog id="yardim" aria-labelledby="yardimBaslik">
+  <h2 id="yardimBaslik">Köprüleri izle, kelimeyi bul</h2>
+  <svg id="ornek" viewBox="0 0 400 100" aria-hidden="true"></svg>
+  <p>Harfleri köprüler boyunca sürükleyerek birleştir. Tahtadaki bütün kelimeleri bulunca gün tamamlanır.</p>
+  <button class="ana" data-kapat>Başla</button>
+</dialog>
+
+<dialog id="arsiv" aria-labelledby="arsivBaslik">
+  <h2 id="arsivBaslik">Eski tahtalar</h2>
+  <div id="arsivListe"></div>
+  <button data-kapat>Kapat</button>
+</dialog>
+
+<script src="veri/bulmacalar.js"></script>
+<script src="js/oyun.js"></script>
+</body>
+</html>
