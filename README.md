@@ -24,7 +24,8 @@ python3 -m http.server 8000
 - `veri/kolay.js`, `orta.js`, `zor.js`: düzey başına 400 hazır tahta (1 Aralık 2026'dan başlar, bitince başa döner)
 - `ios/`, `android/`: aynı site dosyalarını paketleyen, internetsiz çalışan uygulamalar
 - `araclar/kelimeler.txt`, `fiiller.txt`: bulunması gereken kelimelerin havuzu
-- `araclar/ek-kelimeler.txt`: ek kelime sayılan, daha seyrek kelimeler
+- `araclar/ek-kelimeler.txt`, `ek-fiiller.txt`: ek kelime sayılan diğer kelimeler
+- `araclar/sozluk.mjs`: bu listelerden türemiş ve çekimli hâlleri üretir
 - `araclar/uret.mjs`: tahta üretici, `araclar/dogrula.mjs`: tahta denetleyici
 
 ## Uygulamalar
@@ -34,6 +35,16 @@ Oyunun kodu tek yerdedir (depo kökü). Uygulamalar derlenirken bu dosyaları i�
 **iOS:** `ios/KelimeKoprusu.xcodeproj` dosyasını Xcode'da aç, *Signing & Capabilities* altında kendi takımını seç ve çalıştır.
 
 **Android:** `android/` klasörünü Android Studio'da aç ve çalıştır. Her gönderimde GitHub Actions da deneme APK'sı üretir (*Actions → Android → Artifacts*).
+
+## Kelime ekleme
+
+Oyunun reddettiği bir kelimeyi `ek-kelimeler.txt` dosyasına ekle, sonra (tahtalar değişmez):
+
+```bash
+swiftc -O araclar/denetle.swift -o /tmp/denetle
+node araclar/ek-guncelle.mjs /tmp/denetle
+node araclar/dogrula.mjs
+```
 
 ## Tahtaları yeniden üretme
 

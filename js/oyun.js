@@ -26,14 +26,14 @@ const sureYaz = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(
 const DUZ = { 'İ': 'I', 'Ş': 'S', 'Ç': 'C', 'Ğ': 'G', 'Ü': 'U', 'Ö': 'O', 'Â': 'A', 'Î': 'I', 'Û': 'U' };
 const duz = w => [...w].map(c => DUZ[c] || c).join('');
 
-let sv, N, no, harf, gerekli, ekler, durum, aktifKenar, aktifHucre;
+let sv, N, no, harf, gerekli, ekler, cekimli, durum, aktifKenar, aktifHucre;
 let secim = [], surukle = false, dokunma = false, yazilan = '', donus = 0, mesajZaman;
 let hucreEl = [], kenarEl = new Map();
 
 function yukle(seviye, n) {
   sv = seviye; no = n; N = SEVIYE[sv].N;
   if (ayar.seviye !== sv) { ayar.seviye = sv; sakla.yaz('ayar', ayar); }
-  const liste = BULMACALAR[sv], [h, yollar, ek] = liste[(n - 1) % liste.length];
+  const liste = BULMACALAR[sv], [h, yollar, ek, cekim] = liste[(n - 1) % liste.length];
   document.querySelectorAll('#seviye button').forEach(b => b.setAttribute('aria-pressed', b.dataset.seviye === sv));
   $('tahta').setAttribute('viewBox', `0 0 ${100 * N} ${100 * N}`);
   $('tahta').dataset.seviye = sv;
@@ -41,6 +41,7 @@ function yukle(seviye, n) {
   gerekli = yollar.split(' ').map(y => { const yol = [...y].map(c => parseInt(c, 36)); return { yol, kelime: yol.map(i => harf[i]).join('') }; })
     .sort((a, b) => a.kelime.length - b.kelime.length || a.kelime.localeCompare(b.kelime, 'tr'));
   ekler = new Set(ek ? ek.split(' ') : []);
+  cekimli = new Set(cekim ? cekim.split(' ') : []);
   durum = { bulunan: [], ek: [], sure: 0, ipucu: 0, acik: 0, hedef: null, bitti: false, pes: false, ...kayit(sv, n) };
   donus = 0;
   $('gun').textContent = tarih(n, { day: 'numeric', month: 'long', weekday: 'long' });
@@ -145,6 +146,8 @@ function gonder() {
   } else if (ekler.has(w)) {
     durum.ek.push(w); durum.sure = Math.max(0, durum.sure - EK_SURE);
     mesaj(`${w}: ek kelime, −${EK_SURE} sn`, 'ek');
+  } else if (cekimli.has(w)) { // çekim eki almış kelime: kabul edilir ama süreyi değiştirmez
+    durum.ek.push(w); mesaj(`${w}: ek kelime`, 'ek');
   } else red = w + ' listede yok';
   if (red) { mesaj(red); salla(); } else kaydet();
   ciz();
@@ -203,7 +206,7 @@ function yolBul(w) {
   const puan = y => {
     const k = y.map(i => harf[i]).join('');
     const yeni = !durum.bulunan.includes(k) && !durum.ek.includes(k);
-    return (k === w ? 4 : 0) + (yeni && gerekli.some(g => g.kelime === k) ? 2 : yeni && ekler.has(k) ? 1 : 0);
+    return (k === w ? 4 : 0) + (yeni && gerekli.some(g => g.kelime === k) ? 2 : yeni && (ekler.has(k) || cekimli.has(k)) ? 1 : 0);
   };
   return bulunan.sort((a, b) => puan(b) - puan(a))[0];
 }

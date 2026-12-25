@@ -1,8 +1,8 @@
 // Bulmaca üretici.  Kullanım: node araclar/uret.mjs <kolay|orta|zor> <adet> <denetle-ikilisi>
 // Çıktı: veri/<seviye>.js
 import { readFileSync, writeFileSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
+import { sozlukKur, ekleriYaz, dosyaMetni } from './sozluk.mjs';
 
 const KOK = new URL('..', import.meta.url);
 const SEVIYELER = {
@@ -121,33 +121,8 @@ const tahtalar = (await Promise.all(Array.from({ length: ISCI }, (_, no) => new 
 })))).flat();
 for (const { h, yollar } of tahtalar) for (const y of yollar) { const w = y.map(i => h[i]).join(''); kullanim.set(w, kullanim.get(w) + 1); }
 
-// Ek kelimeler: seyrek kelime listesi + düzenli türetmeler (-ma, -lı, -lık, -sız, -cı)
-const yasakli = new RegExp('^(' + readFileSync(new URL('araclar/yasakli.txt', KOK), 'utf8').trim().split(/\s+/).join('|') + ')');
-const seyrek = oku('araclar/ek-kelimeler.txt');
-const isim = [...kelimeler, ...seyrek].filter(w => !fiil.has(w));
-const turet = w => {
-  if (fiil.has(w)) return [w.slice(0, -1)];
-  const u = w.match(/[aeıioöuü](?=[^aeıioöuü]*$)/)?.[0];
-  if (!u) return [];
-  const v = 'aı'.includes(u) ? 'ı' : 'ei'.includes(u) ? 'i' : 'ou'.includes(u) ? 'u' : 'ü';
-  return ['l' + v, 'l' + v + 'k', 's' + v + 'z', (/[çfhkpsşt]$/.test(w) ? 'ç' : 'c') + v].map(e => w + e);
-};
-const turemis = [...new Set([...kelimeler, ...isim].flatMap(turet))].filter(w => w.length <= 8);
-const denetli = execFileSync(DENETLE, { input: turemis.join('\n') + '\n', maxBuffer: 1e9 }).toString().split('\n').filter(Boolean);
-const gecerli = new Set([...seyrek, ...denetli].filter(w => w.length >= 4 && !yasakli.test(w)));
-
-const adaylar = tahtalar.map(({ h, yollar }) => {
-  const a = new Set(), ko = komsuYap(new Set(yollar.flatMap(kenarlar)));
-  const gez = (i, m, w) => { w += h[i]; if (gecerli.has(w)) a.add(w); if (w.length < 8) for (const j of ko[i]) if (!(m >> j & 1)) gez(j, m | 1 << j, w); };
-  for (let i = 0; i < HUCRE; i++) gez(i, 1 << i, '');
-  return a;
-});
-
-const buyuk = w => w.toLocaleUpperCase('tr');
-const veri = tahtalar.map(({ h, yollar }, i) => {
-  const z = new Set(yollar.map(y => y.map(k => h[k]).join('')));
-  return [buyuk(h.join('')), yollar.map(y => y.map(k => k.toString(36)).join('')).join(' '), [...adaylar[i]].filter(w => !z.has(w)).map(buyuk).join(' ')];
-});
-writeFileSync(new URL(`veri/${SEVIYE}.js`, KOK), `// araclar/uret.mjs ile üretildi: [harfler, gerekli yollar (36 tabanında hücreler), ek kelimeler]\n(window.BULMACALAR ??= {}).${SEVIYE}=[\n` + veri.map(v => JSON.stringify(v)).join(',\n') + '\n];\n');
+const buyuk = w => w.toLocaleUpperCase('tr'), sozluk = await sozlukKur(DENETLE);
+const veri = tahtalar.map(({ h, yollar }) => ekleriYaz([buyuk(h.join('')), yollar.map(y => y.map(k => k.toString(36)).join('')).join(' ')], sozluk));
+writeFileSync(new URL(`veri/${SEVIYE}.js`, KOK), dosyaMetni(SEVIYE, veri));
 const ort = f => (veri.reduce((t, v) => t + f(v), 0) / veri.length).toFixed(1);
 console.error(SEVIYE, 'gerekli', ort(v => v[1].split(' ').length), 'ek', ort(v => v[2] ? v[2].split(' ').length : 0), 'kullanılan kelime', [...kullanim.values()].filter(Boolean).length, 'en çok', [...kullanim].sort((a, b) => b[1] - a[1]).slice(0, 12).join(' '));

@@ -19,7 +19,7 @@ android {
 
 // Site dosyaları tek yerde durur; her derlemede depo kökünden kopyalanır
 def siteKopyala = tasks.register('siteKopyala', Sync) {
-    from(rootProject.file('..')) { include 'index.html', 'simge.svg', 'css/**', 'js/**', 'veri/**' }
+    from(rootProject.file('..')) { include 'index.html', '*.svg', 'css/**', 'js/**', 'veri/**' }
     into "$buildDir/site"
 }
 tasks.named('preBuild') { dependsOn siteKopyala }

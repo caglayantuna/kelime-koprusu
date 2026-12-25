@@ -17,8 +17,15 @@
 [hidden] { display: none !important; }
 body { margin: 0; background: var(--su); color: var(--yazi); font: 1rem/1.55 ui-rounded, "SF Pro Rounded", "Nunito", "Segoe UI", system-ui, sans-serif; }
 main { width: min(100% - 2rem, 27rem); margin: 0 auto; padding: max(1rem, env(safe-area-inset-top)) 0 2rem; min-height: 100svh; }
-header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0 1rem; }
-h1 { font-size: 1.35rem; margin: 0; font-weight: 800; }
+header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0 1rem; }
+h1 { margin: 0; line-height: 0; }
+h1 img { height: 52px; width: auto; }
+h1 .koyu, :root[data-tema=koyu] h1 .acik { display: none; }
+:root[data-tema=koyu] h1 .koyu { display: inline; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema=acik]) h1 .acik { display: none; }
+  :root:not([data-tema=acik]) h1 .koyu { display: inline; }
+}
 #gun { margin: 0; color: var(--soluk); font-size: .9rem; }
 h2 { line-height: 1.25; text-wrap: balance; }
 
